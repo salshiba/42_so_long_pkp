@@ -10,7 +10,7 @@ TILE_SCALING = 4
 SPRITE_SIZE = 64
 PLAYER_MOVEMENT_SPEED = 3
 GAME_TITLE = "SO LONG"
-MAP_PATH = "so_long_maps/bonus4.ber"
+MAP_PATH = "so_long_maps/error.ber"
 
 
 class GameView(arcade.Window):
@@ -37,6 +37,7 @@ class GameView(arcade.Window):
         self.door_open_count = 0
         self.animation_timer = 0
         self.animation_state = 0
+        self.patrol_checker = 0
 
     def flood_fill_checker(self, map_data):
         start_row, start_col = None, None
@@ -129,6 +130,7 @@ class GameView(arcade.Window):
                     exit.position = (x, y)
                     self.scene.add_sprite("EXIT", exit)
                 elif element == "L":
+                    self.patrol_checker = 1
                     patrol = arcade.Sprite("assets/tile322.png", scale=TILE_SCALING)
                     patrol.center_x, patrol.center_y = x, y
                     patrol.change_x, patrol.change_y = 0, -2
@@ -182,24 +184,28 @@ class GameView(arcade.Window):
         )
 
         # Create patrol interaction
-        for patrol in self.scene["PATROL"]:
-            patrol.center_x += patrol.change_x
-            patrol.center_y += patrol.change_y
-            if arcade.check_for_collision_with_list(patrol, self.scene["WALLS"]):
-                patrol.center_x -= patrol.change_x
-                patrol.center_y -= patrol.change_y
+        if self.patrol_checker == 1:
+            for patrol in self.scene["PATROL"]:
+                patrol.center_x += patrol.change_x
+                patrol.center_y += patrol.change_y
+                if arcade.check_for_collision_with_list(patrol, self.scene["WALLS"]):
+                    patrol.center_x -= patrol.change_x
+                    patrol.center_y -= patrol.change_y
 
-                new_direction = random.choice([(0, 2), (2, 0), (0, -2), (-2, 0)])
-                patrol.change_x, patrol.change_y = new_direction[0], new_direction[1]
+                    new_direction = random.choice([(0, 2), (2, 0), (0, -2), (-2, 0)])
+                    patrol.change_x, patrol.change_y = (
+                        new_direction[0],
+                        new_direction[1],
+                    )
 
-        patrol_collision = arcade.check_for_collision_with_list(
-            self.player_sprite, self.scene["PATROL"]
-        )
-        for hit in patrol_collision:
-            hit.remove_from_sprite_lists()
-            arcade.play_sound(self.defeat_sound)
-            self.setup()
-            arcade.stop_sound(self.bgm_handler)
+            patrol_collision = arcade.check_for_collision_with_list(
+                self.player_sprite, self.scene["PATROL"]
+            )
+            for hit in patrol_collision:
+                hit.remove_from_sprite_lists()
+                arcade.play_sound(self.defeat_sound)
+                self.setup()
+                arcade.stop_sound(self.bgm_handler)
 
         # Remove 'obtained' coins from overworld
         for coin in coin_hit_list:
