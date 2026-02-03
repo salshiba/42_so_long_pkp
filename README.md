@@ -1,6 +1,6 @@
 # So Long (Python Edition)
 
-A top-down 2D puzzle game built from scratch using Python and the Arcade library. This project is an implementation of the 42 retired "so_long" assignment for 42 Penang Pre-Kick Off.
+A 2D maze game built from scratch using Python and the Arcade library. This project is an implementation of the 42 retired "so_long" assignment for 42 Penang Pre-Kick Off.
 
 ![Game Screenshot](assets/screenshot.png) 
 
